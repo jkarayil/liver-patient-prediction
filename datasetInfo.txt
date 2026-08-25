@@ -1,0 +1,38 @@
+These parameters are blood test indicators that reflect how well the liver is functioning. When several of them move outside normal ranges together, they strongly suggest liver damage, inflammation, blockage, or reduced liver function.
+
+Here’s the clinical intuition behind each feature:
+
+| Feature                                  | What it Indicates                 | Liver Disease Pattern                                               |
+| ---------------------------------------- | --------------------------------- | ------------------------------------------------------------------- |
+| **Total Bilirubin**                      | Waste product processed by liver  | High levels → liver unable to process bilirubin properly → jaundice |
+| **Direct Bilirubin**                     | Processed bilirubin from liver    | High levels → bile duct blockage or liver dysfunction               |
+| **Alkaline Phosphatase (ALP / alkphos)** | Enzyme linked to bile ducts       | Elevated in bile obstruction and liver disease                      |
+| **SGPT / ALT**                           | Liver cell enzyme                 | High value → liver cell injury                                      |
+| **SGOT / AST**                           | Enzyme found in liver and muscles | High value → liver inflammation or damage                           |
+| **Total Proteins**                       | Proteins produced partly by liver | Abnormal values may indicate poor liver synthesis                   |
+| **Albumin**                              | Major protein made by liver       | Low albumin → reduced liver function                                |
+| **A/G Ratio**                            | Albumin vs globulin balance       | Low ratio often seen in chronic liver disease                       |
+
+### Why ML Can Predict Liver Disease
+
+A single parameter alone may not confirm disease.
+But combinations create patterns.
+
+Example:
+
+* High bilirubin
+* High SGPT/SGOT
+* High ALP
+* Low albumin
+
+Together strongly suggest liver dysfunction.
+
+The machine learning model learns these patterns from the Indian Liver Patient Dataset (ILPD) and predicts whether a patient is likely to have liver disease.
+ 
+## How the Dataset Helps Detect Liver Disease
+
+* The liver controls metabolism, detoxification, and protein production.
+* Liver damage changes several blood test parameters.
+* The dataset contains these medical indicators.
+* Machine Learning identifies patterns between test values and liver disease status.
+* The trained model predicts whether a patient is likely to have liver disease.
