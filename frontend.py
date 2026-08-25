@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import pandas as pd
 import joblib
@@ -38,7 +39,9 @@ supabase: Client = create_client(
 # LOAD MODEL
 # ---------------------------------
 
-model = joblib.load(r".\model\liver_model.pkl")
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model", "liver_model.pkl")
+
+model = joblib.load(MODEL_PATH)
 
 # ---------------------------------
 # FETCH RECORDS

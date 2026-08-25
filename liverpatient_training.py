@@ -16,7 +16,9 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 # ------------------------------------------
 # 2. Load dataset
 # ------------------------------------------
-df = pd.read_csv(r".\data\liver_data.csv")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+df = pd.read_csv(os.path.join(BASE_DIR, "data", "liver_data.csv"))
 
 # ------------------------------------------
 # 3. Basic inspection
@@ -143,11 +145,13 @@ print(confusion_matrix(y_test, y_pred))
 # 11. Save model as .pkl file
 # ------------------------------------------
 # Create model folder if not exists
-os.makedirs(r".\model", exist_ok=True)
+MODEL_DIR = os.path.join(BASE_DIR, "model")
+os.makedirs(MODEL_DIR, exist_ok=True)
 
 # Save the full pipeline (scaler + classifier) so inference code
 # doesn't need to replicate the scaling step separately.
-joblib.dump(model, r".\model\liver_model.pkl")
+MODEL_PATH = os.path.join(MODEL_DIR, "liver_model.pkl")
+joblib.dump(model, MODEL_PATH)
 
 print("\nModel saved successfully!")
-print("Path: .\\model\\liver_model.pkl")
+print("Path:", MODEL_PATH)
