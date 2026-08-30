@@ -11,7 +11,7 @@ import joblib
 st.set_page_config(
     page_title="Liver Health Predictor",
     page_icon="🩺",
-    layout="centered"
+    layout="wide"
 )
 
 # ---------------------------------
@@ -33,7 +33,6 @@ st.markdown(
             --risk: #ef4444;
             --safe: #0284c7;
             --good: #10b981;
-            --warning: #f59e0b;
             --baseline: #3a5b70;
         }
 
@@ -46,7 +45,7 @@ st.markdown(
         [data-testid="stHeader"] { background: transparent; }
 
         .block-container {
-            max-width: 780px;
+            max-width: 1200px;
             background: var(--card-bg);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
@@ -55,6 +54,20 @@ st.markdown(
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             margin-top: 24px;
+        }
+
+        .result-placeholder {
+            height: 100%;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 24px;
         }
 
         .hero-title {
@@ -104,29 +117,6 @@ st.markdown(
         [data-testid="stNumberInput"] button:hover {
             color: var(--accent-1) !important;
             border-color: var(--accent-1) !important;
-        }
-
-        .flag-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 12px;
-            border-radius: 10px;
-            background: rgba(245, 158, 11, 0.1);
-            border: 1px solid var(--warning);
-            font-size: 0.85rem;
-            margin-bottom: 6px;
-        }
-
-        .flag-row .flag-name { color: var(--text-main); font-weight: 600; }
-        .flag-row .flag-detail { color: var(--text-dim); }
-
-        .section-title {
-            margin-top: 24px;
-            margin-bottom: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-main);
         }
 
         [data-testid="stFormSubmitButton"] button {
@@ -331,174 +321,165 @@ st.markdown(
 )
 
 # ---------------------------------
-# INPUT FORM
+# LAYOUT: input on the left, result on the right
 # ---------------------------------
 
-with st.form("patient_form"):
-    col1, col2 = st.columns(2)
+left, right = st.columns([1, 1], gap="large")
 
-    with col1:
-        age = st.number_input("Age", min_value=1, max_value=100, value=40, step=1)
-        gender = st.selectbox("Gender", ["Female", "Male"], index=1)
-        tot_bilirubin = st.number_input(
-            field_label("tot_bilirubin"), min_value=0.1, max_value=80.0, value=0.7, step=0.1,
-            help=normal_range_help("tot_bilirubin")
-        )
-        direct_bilirubin = st.number_input(
-            field_label("direct_bilirubin"), min_value=0.0, max_value=25.0, value=0.15, step=0.05,
-            help=normal_range_help("direct_bilirubin")
-        )
-        alkphos = st.number_input(
-            field_label("alkphos"), min_value=20.0, max_value=2200.0, value=95.0, step=1.0,
-            help=normal_range_help("alkphos")
-        )
+with left:
+    with st.form("patient_form"):
+        col1, col2 = st.columns(2)
 
-    with col2:
-        sgpt = st.number_input(
-            field_label("sgpt"), min_value=1.0, max_value=2100.0, value=30.0, step=1.0,
-            help=normal_range_help("sgpt")
-        )
-        sgot = st.number_input(
-            field_label("sgot"), min_value=1.0, max_value=5000.0, value=25.0, step=1.0,
-            help=normal_range_help("sgot")
-        )
-        tot_proteins = st.number_input(
-            field_label("tot_proteins"), min_value=1.0, max_value=11.0, value=7.0, step=0.1,
-            help=normal_range_help("tot_proteins")
-        )
-        albumin = st.number_input(
-            field_label("albumin"), min_value=0.3, max_value=6.0, value=4.2, step=0.1,
-            help=normal_range_help("albumin")
-        )
-        ag_ratio = st.number_input(
-            field_label("ag_ratio"), min_value=0.1, max_value=3.5, value=1.5, step=0.1,
-            help=normal_range_help("ag_ratio")
-        )
+        with col1:
+            age = st.number_input("Age", min_value=1, max_value=100, value=40, step=1)
+            gender = st.selectbox("Gender", ["Female", "Male"], index=1)
+            tot_bilirubin = st.number_input(
+                field_label("tot_bilirubin"), min_value=0.1, max_value=80.0, value=0.7, step=0.1,
+                help=normal_range_help("tot_bilirubin")
+            )
+            direct_bilirubin = st.number_input(
+                field_label("direct_bilirubin"), min_value=0.0, max_value=25.0, value=0.15, step=0.05,
+                help=normal_range_help("direct_bilirubin")
+            )
+            alkphos = st.number_input(
+                field_label("alkphos"), min_value=20.0, max_value=2200.0, value=95.0, step=1.0,
+                help=normal_range_help("alkphos")
+            )
 
-    submitted = st.form_submit_button("Analyze Patient")
+        with col2:
+            sgpt = st.number_input(
+                field_label("sgpt"), min_value=1.0, max_value=2100.0, value=30.0, step=1.0,
+                help=normal_range_help("sgpt")
+            )
+            sgot = st.number_input(
+                field_label("sgot"), min_value=1.0, max_value=5000.0, value=25.0, step=1.0,
+                help=normal_range_help("sgot")
+            )
+            tot_proteins = st.number_input(
+                field_label("tot_proteins"), min_value=1.0, max_value=11.0, value=7.0, step=0.1,
+                help=normal_range_help("tot_proteins")
+            )
+            albumin = st.number_input(
+                field_label("albumin"), min_value=0.3, max_value=6.0, value=4.2, step=0.1,
+                help=normal_range_help("albumin")
+            )
+            ag_ratio = st.number_input(
+                field_label("ag_ratio"), min_value=0.1, max_value=3.5, value=1.5, step=0.1,
+                help=normal_range_help("ag_ratio")
+            )
+
+        submitted = st.form_submit_button("Analyze Patient")
 
 # ---------------------------------
 # PREDICT + EXPLAIN
 # ---------------------------------
 
-if submitted:
-    try:
-        gender_value = 1 if gender == "Male" else 0
+with right:
+    if not submitted:
+        st.markdown(
+            '<div class="result-placeholder">Fill in the patient\'s values and click<br>'
+            '"Analyze Patient" to see the result here.</div>',
+            unsafe_allow_html=True
+        )
+    else:
+        try:
+            gender_value = 1 if gender == "Male" else 0
 
-        input_values = {
-            "age": age,
-            "gender": gender_value,
-            "tot_bilirubin": tot_bilirubin,
-            "direct_bilirubin": direct_bilirubin,
-            "tot_proteins": tot_proteins,
-            "albumin": albumin,
-            "ag_ratio": ag_ratio,
-            "sgpt": sgpt,
-            "sgot": sgot,
-            "alkphos": alkphos,
-        }
+            input_values = {
+                "age": age,
+                "gender": gender_value,
+                "tot_bilirubin": tot_bilirubin,
+                "direct_bilirubin": direct_bilirubin,
+                "tot_proteins": tot_proteins,
+                "albumin": albumin,
+                "ag_ratio": ag_ratio,
+                "sgpt": sgpt,
+                "sgot": sgot,
+                "alkphos": alkphos,
+            }
 
-        new_data = pd.DataFrame([input_values])[FEATURE_ORDER]
+            new_data = pd.DataFrame([input_values])[FEATURE_ORDER]
 
-        # -----------------------------
-        # Flag values outside the normal clinical range
-        # -----------------------------
-        flags_html = ""
-        for feature, (low, high, unit) in NORMAL_RANGES.items():
-            value = input_values[feature]
-            if value < low or value > high:
-                direction = "above" if value > high else "below"
-                range_text = f"{low}–{high} {unit}".strip()
-                flags_html += f"""
-                <div class="flag-row">
-                    <span class="flag-name">{FEATURE_DISPLAY[feature]}</span>
-                    <span class="flag-detail">{value:g} {unit} is {direction} normal ({range_text})</span>
+            prediction = model.predict(new_data)[0]
+            probability = model.predict_proba(new_data)[0][1]
+
+            # 1 = Liver Patient, 0 = Not Liver Patient
+            if prediction == 1:
+                st.markdown(
+                    f"""
+                    <div class="result-card risk">
+                        <span class="result-headline">⚠ Liver Patient Detected</span>
+                        <span class="result-sub">Model confidence: {probability * 100:.1f}%</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+            else:
+                st.markdown(
+                    f"""
+                    <div class="result-card safe">
+                        <span class="result-headline">✔ Not a Liver Patient</span>
+                        <span class="result-sub">Model confidence: {(1 - probability) * 100:.1f}%</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+            # -----------------------------
+            # What contributed to this result
+            # -----------------------------
+            # For a linear model on standardized features, each feature's
+            # contribution to this specific prediction is its scaled value
+            # times its trained coefficient - the same relationship reported
+            # by liverpatient_training.py's feature-importance printout,
+            # applied here to one patient's actual inputs.
+            scaler = model.named_steps["scaler"]
+            clf = model.named_steps["clf"]
+
+            scaled_input = scaler.transform(new_data)[0]
+            contributions = scaled_input * clf.coef_[0]
+
+            top = sorted(
+                zip(FEATURE_ORDER, contributions),
+                key=lambda t: -abs(t[1])
+            )[:5]
+            max_abs = max(abs(c) for _, c in top) or 1.0
+
+            rows_html = ""
+            for feature, value in top:
+                pct = (abs(value) / max_abs) * 50  # each side of the baseline is 50% of the track
+                side_class = "pos" if value > 0 else "neg"
+                rows_html += f"""
+                <div class="contrib-row">
+                    <div class="contrib-label">{FEATURE_DISPLAY[feature]}</div>
+                    <div class="contrib-track">
+                        <div class="contrib-baseline"></div>
+                        <div class="contrib-fill {side_class}" style="width:{pct:.1f}%;"></div>
+                    </div>
+                    <div class="contrib-value">{value:+.2f}</div>
                 </div>
                 """
 
-        if flags_html:
-            st.markdown('<div class="section-title">⚠ Abnormal lab values</div>', unsafe_allow_html=True)
-            st.markdown(flags_html, unsafe_allow_html=True)
-
-        prediction = model.predict(new_data)[0]
-        probability = model.predict_proba(new_data)[0][1]
-
-        # 1 = Liver Patient, 0 = Not Liver Patient
-        if prediction == 1:
+            st.markdown('<div class="contrib-title">What contributed to this result</div>', unsafe_allow_html=True)
             st.markdown(
-                f"""
-                <div class="result-card risk">
-                    <span class="result-headline">⚠ Liver Patient Detected</span>
-                    <span class="result-sub">Model confidence: {probability * 100:.1f}%</span>
+                '<div class="contrib-caption">Top 5 factors for this patient\'s values, '
+                'ranked by influence on the prediction.</div>',
+                unsafe_allow_html=True
+            )
+            st.markdown(rows_html, unsafe_allow_html=True)
+            st.markdown(
+                """
+                <div class="contrib-legend">
+                    <span><span class="legend-dot" style="background:var(--risk);"></span>Pushes toward liver disease</span>
+                    <span><span class="legend-dot" style="background:var(--safe);"></span>Pushes away from liver disease</span>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-        else:
-            st.markdown(
-                f"""
-                <div class="result-card safe">
-                    <span class="result-headline">✔ Not a Liver Patient</span>
-                    <span class="result-sub">Model confidence: {(1 - probability) * 100:.1f}%</span>
-                </div>
-                """,
-                unsafe_allow_html=True
+            st.caption(
+                "Several of these markers (total proteins, albumin, A/G ratio) are mathematically "
+                "related, so individual weights should be read as tendencies, not isolated causes."
             )
 
-        # -----------------------------
-        # What contributed to this result
-        # -----------------------------
-        # For a linear model on standardized features, each feature's
-        # contribution to this specific prediction is its scaled value
-        # times its trained coefficient - the same relationship reported
-        # by liverpatient_training.py's feature-importance printout,
-        # applied here to one patient's actual inputs.
-        scaler = model.named_steps["scaler"]
-        clf = model.named_steps["clf"]
-
-        scaled_input = scaler.transform(new_data)[0]
-        contributions = scaled_input * clf.coef_[0]
-
-        top = sorted(
-            zip(FEATURE_ORDER, contributions),
-            key=lambda t: -abs(t[1])
-        )[:5]
-        max_abs = max(abs(c) for _, c in top) or 1.0
-
-        rows_html = ""
-        for feature, value in top:
-            pct = (abs(value) / max_abs) * 50  # each side of the baseline is 50% of the track
-            side_class = "pos" if value > 0 else "neg"
-            rows_html += f"""
-            <div class="contrib-row">
-                <div class="contrib-label">{FEATURE_DISPLAY[feature]}</div>
-                <div class="contrib-track">
-                    <div class="contrib-baseline"></div>
-                    <div class="contrib-fill {side_class}" style="width:{pct:.1f}%;"></div>
-                </div>
-                <div class="contrib-value">{value:+.2f}</div>
-            </div>
-            """
-
-        st.markdown('<div class="contrib-title">What contributed to this result</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="contrib-caption">Top 5 factors for this patient\'s values, ranked by influence on the prediction.</div>',
-            unsafe_allow_html=True
-        )
-        st.markdown(rows_html, unsafe_allow_html=True)
-        st.markdown(
-            """
-            <div class="contrib-legend">
-                <span><span class="legend-dot" style="background:var(--risk);"></span>Pushes toward liver disease</span>
-                <span><span class="legend-dot" style="background:var(--safe);"></span>Pushes away from liver disease</span>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-        st.caption(
-            "Several of these markers (total proteins, albumin, A/G ratio) are mathematically "
-            "related, so individual weights should be read as tendencies, not isolated causes."
-        )
-
-    except Exception as e:
-        st.error(str(e))
+        except Exception as e:
+            st.error(str(e))
