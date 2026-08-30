@@ -163,12 +163,6 @@ st.markdown(
             display: block;
         }
 
-        .result-sub {
-            color: var(--text-dim);
-            font-size: 0.9rem;
-            margin-top: 4px;
-        }
-
         .contrib-title {
             margin-top: 28px;
             margin-bottom: 4px;
@@ -401,25 +395,22 @@ with right:
             new_data = pd.DataFrame([input_values])[FEATURE_ORDER]
 
             prediction = model.predict(new_data)[0]
-            probability = model.predict_proba(new_data)[0][1]
 
             # 1 = Liver Patient, 0 = Not Liver Patient
             if prediction == 1:
                 st.markdown(
-                    f"""
+                    """
                     <div class="result-card risk">
                         <span class="result-headline">⚠ Liver Patient Detected</span>
-                        <span class="result-sub">Model confidence: {probability * 100:.1f}%</span>
                     </div>
                     """,
                     unsafe_allow_html=True
                 )
             else:
                 st.markdown(
-                    f"""
+                    """
                     <div class="result-card safe">
                         <span class="result-headline">✔ Not a Liver Patient</span>
-                        <span class="result-sub">Model confidence: {(1 - probability) * 100:.1f}%</span>
                     </div>
                     """,
                     unsafe_allow_html=True
