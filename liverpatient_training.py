@@ -10,8 +10,9 @@ import joblib
 from sklearn.model_selection import train_test_split, StratifiedKFold, GridSearchCV
 from sklearn.preprocessing import LabelEncoder, StandardScaler, RobustScaler
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from imblearn.pipeline import Pipeline
+from imblearn.over_sampling import SMOTE
 
 # ------------------------------------------
 # 2. Load dataset
@@ -95,16 +96,34 @@ X_train, X_test, y_train, y_test = train_test_split(
 # outliers that are real jaundice/liver-damage readings, not noise -
 # cross-validation picks whichever scaler generalizes better instead
 # of discarding those rows outright.
+#
+# SMOTE (synthetic oversampling of the minority class) is offered as
+# an alternative to class_weight for handling the imbalance, using
+# imblearn's Pipeline so it's only ever applied to the training folds
+# during cross-validation, never to the held-out validation fold or
+# the test set. The grid below lets cross-validation pick whichever
+# imbalance strategy actually generalizes better rather than assuming
+# either one is superior up front.
 pipeline = Pipeline([
     ("scaler", StandardScaler()),
+    ("resample", "passthrough"),
     ("clf", LogisticRegression(max_iter=1000, random_state=42))
 ])
 
-param_grid = {
-    "scaler": [StandardScaler(), RobustScaler()],
-    "clf__C": [0.01, 0.1, 1, 10, 100],
-    "clf__class_weight": [None, "balanced", {0: 1.3, 1: 1}, {0: 1.6, 1: 1}, {0: 2, 1: 1}],
-}
+param_grid = [
+    {
+        "scaler": [StandardScaler(), RobustScaler()],
+        "resample": ["passthrough"],
+        "clf__C": [0.01, 0.1, 1, 10, 100],
+        "clf__class_weight": [None, "balanced", {0: 1.3, 1: 1}, {0: 1.6, 1: 1}, {0: 2, 1: 1}],
+    },
+    {
+        "scaler": [StandardScaler(), RobustScaler()],
+        "resample": [SMOTE(random_state=42, k_neighbors=3), SMOTE(random_state=42, k_neighbors=5)],
+        "clf__C": [0.01, 0.1, 1, 10, 100],
+        "clf__class_weight": [None, "balanced"],
+    },
+]
 
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
@@ -142,7 +161,20 @@ print("\nConfusion Matrix:")
 print(confusion_matrix(y_test, y_pred))
 
 # ------------------------------------------
-# 11. Save model as .pkl file
+# 11. Feature importance
+# ------------------------------------------
+# For a linear model on standardized features, the coefficient
+# magnitude is the feature's effect on the prediction. frontend.py
+# reuses this same logic (scaler.transform then clf.coef_) at
+# inference time to explain which of a specific patient's values
+# pushed the prediction toward/away from "liver patient".
+coefficients = model.named_steps["clf"].coef_[0]
+print("\nFeature importance (standardized logistic regression coefficients):")
+for name, coef in sorted(zip(X.columns, coefficients), key=lambda t: -abs(t[1])):
+    print(f"  {name:20s} {coef:+.4f}")
+
+# ------------------------------------------
+# 12. Save model as .pkl file
 # ------------------------------------------
 # Create model folder if not exists
 MODEL_DIR = os.path.join(BASE_DIR, "model")

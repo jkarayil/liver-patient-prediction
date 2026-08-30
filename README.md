@@ -33,10 +33,10 @@ source venv/bin/activate   # macOS/Linux
 pip install -r requirements.txt
 ```
 
-### 3. Configure Supabase Credentials
-Update your Supabase connection details in:
-- `api.py` - Lines 9-11 (for API backend)
-- `frontend.py` - Lines 21-23 (for Streamlit frontend)
+### 3. Configure Supabase Credentials (API only)
+`frontend.py` no longer uses Supabase - it takes patient values directly
+from the user. Only `api.py`'s standalone record-lookup endpoint needs
+Supabase connection details, in `api.py` lines 9-11.
 
 ## How to Run
 
@@ -56,9 +56,10 @@ streamlit run frontend.py
 The app will open in your browser at `http://localhost:8501`
 
 **Features:**
-- Select patient records from database
-- View patient details
-- Get liver disease predictions
+- Enter a patient's blood test values directly (age, gender, bilirubin, liver enzymes, proteins)
+- Flags any entered value outside standard clinical reference ranges
+- Predicts liver disease likelihood with a confidence score
+- Shows which of the entered values most influenced that specific prediction
 
 ### Option 3: Train the Model
 ```bash
